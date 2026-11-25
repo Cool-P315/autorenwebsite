@@ -488,30 +488,48 @@ document.addEventListener('click', e => {
   if (!hero) return;
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-  // Herbstblatt-Silhouette, dem Szenentrenner-Ornament aus dem Buch
-  // "Ein Herbstblatt im Wind" nachempfunden; zwei Punkte bleiben als Staub.
-  const LEAF_SVG =
-    '<svg viewBox="0 0 32 32" width="1em" height="1em" xmlns="http://www.w3.org/2000/svg">' +
-    '<path fill="currentColor" d="M3 22 C4 15 10 9 20 9 C21 9 21.5 9.5 21.1 10.5 C18.4 17 11.5 22 4.6 22.5 C3.9 22.5 3.2 22.3 3 22 Z"/>' +
-    '<path fill="currentColor" d="M24.8 13 C26.3 11.4 28.5 10.8 30.2 11.2 C29.6 13.1 27.7 14.3 25.5 14.3 C25.1 14.3 24.8 13.8 24.8 13 Z"/>' +
-    '<path d="M22 11.4 C24 14.2 26.3 16.8 28 20.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>' +
-    '</svg>';
-  const staub = new Set([4, 8]);
+  // Zwei selbst gezeichnete Blätter (VectorCraft), hier als vereinfachte Klein-Fassung:
+  // nur Silhouette und Stiel, ohne Adern und Lichtreflex, mit leuchtenden Verläufen
+  // (Ahorn Orange nach Rot, Eiche Gold nach Orange), damit sie auf dem dunklen Hero
+  // schon bei 20 bis 38 px klar lesbar sind. Die detaillierten Fassungen liegen in
+  // projects/video-intro/. Verläufe pro Blatt inline mit Zähler `n` in den IDs,
+  // damit mehrere Kopien einander nicht in die Quere kommen.
+  const BLATT_FORMEN = [
+    n =>
+      '<svg viewBox="0 0 600 600" width="1em" height="1em" xmlns="http://www.w3.org/2000/svg">' +
+      '<radialGradient id="hl-a' + n + '" cx="300" cy="330" r="270" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#F28C2E"/><stop offset="1" stop-color="#C42A1C"/></radialGradient>' +
+      '<path d="M300 404 C302 460 314 510 340 552" fill="none" stroke="#C42A1C" stroke-width="20" stroke-linecap="round"/>' +
+      '<polygon points="300,52 318,104 336,96 342,150 370,136 356,232 412,214 430,172 452,186 508,118 498,184 546,186 482,258 506,274 424,322 478,342 530,350 478,380 488,402 404,398 342,410 314,402 300,412 258,410 196,398 112,402 122,380 70,350 122,342 176,322 94,274 118,258 54,186 102,184 92,118 148,186 170,172 188,214 244,232 230,136 258,150 264,96 282,104" fill="url(#hl-a' + n + ')"/></svg>',
+    n =>
+      '<svg viewBox="0 0 600 600" width="1em" height="1em" xmlns="http://www.w3.org/2000/svg">' +
+      '<linearGradient id="hl-a' + n + '" x1="300" y1="512" x2="300" y2="42" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#D9822B"/><stop offset="1" stop-color="#F0C45A"/></linearGradient>' +
+      '<path d="M300 500 C300 528 296 552 284 574" fill="none" stroke="#D9822B" stroke-width="20" stroke-linecap="round"/>' +
+      '<path d="M364 290 C364 413 335 512 300 512 C265 512 236 413 236 290 C236 167 265 68 300 68 C335 68 364 167 364 290 Z M384 236 C384 301 346 354 300 354 C254 354 216 301 216 236 C216 171 254 118 300 118 C346 118 384 171 384 236 Z M373 452 C380 462 373 477 359 486 C345 495 329 494 323 484 C316 474 323 459 337 450 C351 441 367 442 373 452 Z M422 380 C430 396 417 419 393 432 C369 445 342 443 334 428 C326 412 339 389 363 376 C387 363 414 365 422 380 Z M456 304 C464 323 445 349 414 361 C384 374 352 368 344 348 C336 329 355 303 386 291 C416 278 448 284 456 304 Z M462 228 C468 248 447 272 415 282 C383 291 352 281 346 260 C340 240 361 216 393 206 C425 197 456 207 462 228 Z M437 156 C441 174 422 194 395 199 C368 205 343 195 339 176 C335 158 354 138 381 133 C408 127 433 137 437 156 Z M390 99 C392 115 377 131 356 134 C335 137 317 126 314 109 C312 93 327 77 348 74 C369 71 387 82 390 99 Z M277 494 C271 503 257 504 244 496 C231 488 226 475 231 466 C237 457 251 456 264 464 C277 472 282 485 277 494 Z M266 446 C258 462 233 464 209 451 C186 439 174 417 182 402 C190 386 215 384 239 397 C262 409 274 431 266 446 Z M256 370 C248 390 216 396 186 383 C155 371 136 345 144 326 C152 306 184 300 214 313 C245 325 264 351 256 370 Z M253 281 C246 302 215 312 183 302 C151 293 129 268 135 247 C142 226 173 216 205 226 C237 235 259 260 253 281 Z M261 197 C257 215 231 225 203 219 C175 213 155 194 159 175 C163 157 189 147 217 153 C245 159 265 178 261 197 Z M284 127 C281 143 263 154 242 151 C221 148 206 133 208 117 C211 101 229 90 250 93 C271 96 286 111 284 127 Z M334 82 C334 104 319 122 300 122 C281 122 266 104 266 82 C266 60 281 42 300 42 C319 42 334 60 334 82 Z" fill="url(#hl-a' + n + ')"/></svg>'
+  ];
+
+  // Blattgröße in rem (20 bis 32 px), die Blätter fallen mit der normalen Dauer.
+  const GROESSE_MIN = 1.25;
+  const GROESSE_SPANNE = 0.75;
+  const staub = new Set([3, 6]); // 6 Blätter + 2 Staub-Punkte = 8 Spans
   let blattNr = 0;
-  for (let i = 0; i < 10; i++) {
+  for (let i = 0; i < 8; i++) {
     const leaf = document.createElement('span');
     leaf.className = 'hero__leaf';
     leaf.setAttribute('aria-hidden', 'true');
     if (staub.has(i)) {
       leaf.textContent = '·';
     } else {
-      leaf.innerHTML = LEAF_SVG;
-      if (blattNr++ % 2) leaf.classList.add('hero__leaf--flip');
+      // abwechselnd Ahorn und Eiche, jedes zweite Blatt gespiegelt
+      leaf.classList.add('hero__leaf--blatt'); // kräftigere Deckkraft als der Staub
+      leaf.innerHTML = BLATT_FORMEN[blattNr % 2](blattNr);
+      if (Math.floor(blattNr++ / 2) % 2) leaf.classList.add('hero__leaf--flip');
     }
     leaf.style.setProperty('--leaf-left',     (4  + Math.random() * 92) + '%');
     leaf.style.setProperty('--leaf-delay',    (Math.random() * 14)      + 's');
-    leaf.style.setProperty('--leaf-duration', (7  + Math.random() * 9)  + 's');
-    leaf.style.setProperty('--leaf-size',     (0.5 + Math.random() * 0.7) + 'rem');
+    const blatt = leaf.classList.contains('hero__leaf--blatt');
+    leaf.style.setProperty('--leaf-duration', (7 + Math.random() * 9) + 's');
+    leaf.style.setProperty('--leaf-size',     blatt ? (GROESSE_MIN + Math.random() * GROESSE_SPANNE) + 'rem'
+                                                    : (0.5 + Math.random() * 0.7) + 'rem');
     hero.appendChild(leaf);
   }
 })();

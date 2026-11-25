@@ -689,7 +689,7 @@
     top: 0;
     left: var(--leaf-left, 50%);
     font-size: var(--leaf-size, 0.8rem);
-    color: rgba(201, 169, 110, 0.45);
+    color: rgba(201, 169, 110, 0.45); /* gilt nur noch für die Staub-Punkte; Blätter bringen ihre Farben aus dem SVG mit */
     pointer-events: none;
     user-select: none;
     z-index: 1;
@@ -698,6 +698,9 @@
 
     & svg { display: block; width: 1em; height: 1em; }
   }
+
+  /* Blätter (nicht Staub): kräftiger sichtbar, erst zum Schluss ausblenden */
+  .hero__leaf--blatt { animation-name: leaf-fall-blatt; }
 
   .hero__leaf--flip svg { transform: scaleX(-1); } /* gespiegelte Blattvariante — per Rotation nicht erreichbar */
 
@@ -738,6 +741,16 @@
     50%  { transform: translate(-1.2vw,  55vh)  rotate(185deg); opacity: 0.28; }
     75%  { transform: translate(2.2vw,   80vh)  rotate(270deg);                }
     92%  {                                                        opacity: 0.12; }
+    100% { transform: translate(0.6vw,   110vh) rotate(350deg); opacity: 0;    }
+  }
+
+  @keyframes leaf-fall-blatt {
+    0%   { transform: translate(0,       -5vh)  rotate(0deg);   opacity: 0;    }
+    8%   {                                                        opacity: 0.78; }
+    25%  { transform: translate(1.8vw,   26vh)  rotate(95deg);                 }
+    50%  { transform: translate(-1.2vw,  55vh)  rotate(185deg); opacity: 0.6;  }
+    75%  { transform: translate(2.2vw,   80vh)  rotate(270deg); opacity: 0.5;  }
+    92%  {                                                        opacity: 0.3;  }
     100% { transform: translate(0.6vw,   110vh) rotate(350deg); opacity: 0;    }
   }
 
