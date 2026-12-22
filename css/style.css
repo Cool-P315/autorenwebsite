@@ -150,7 +150,7 @@
    ============================================================ */
 @layer base {
   :root {
-    color-scheme: light; /* Scrollleisten und Formular-Grundfarben passend zum Theme */
+    color-scheme: light only; /* Scrollleisten und Formular-Grundfarben passend zum Theme; only: Safari (adaptiver Dunkelmodus) färbt Hell nicht um */
 
     /* Wechseln mit dem Theme (Dark-Werte siehe unten) */
     --cream:       #E2D7C5;
