@@ -1050,6 +1050,21 @@ document.querySelectorAll('.review-slider').forEach(slider => {
   }
 
   zeichnen();
+
+  // Link von der Startseite (#lied): gleich beim Lied beginnen, statt sichtbar durch beide Bücher zu scrollen.
+  // Für die Bücher selbst macht das der pagereveal-Handler im Seitenkopf. Zurück/Vor behält seine alte Stelle.
+  if (location.hash === '#lied' && performance.getEntriesByType('navigation')[0]?.type === 'navigate') {
+    const seite = document.documentElement;
+    const inhalt = q('.lied__inhalt');
+    inhalt.style.transition = 'none'; // sofort da, die Seite blendet schon als Ganzes ein
+    inhalt.classList.add('visible');
+    seite.style.scrollBehavior = 'auto';
+    lied.scrollIntoView();
+    window.addEventListener('load', () => requestAnimationFrame(() => {
+      seite.style.scrollBehavior = '';
+      inhalt.style.transition = '';
+    }), { once: true });
+  }
 })();
 // Lied zum Buch, Ende
 

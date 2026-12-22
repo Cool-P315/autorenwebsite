@@ -2827,7 +2827,8 @@
   }
 
   .lied__nochmal,
-  .lied__text summary {
+  .lied__text summary,
+  .book-teaser__lied {
     font-family: var(--font-serif);
     font-size: 1.05rem;
     font-style: italic;
@@ -2939,6 +2940,23 @@
     .lied__steuerung { gap: 1.1rem; }
     .lied__text summary { margin-inline: auto; }
     .lied__strophen { max-width: 22rem; }
+  }
+
+  /* Startseite: Zeile unter den Knöpfen im Wind-Teaser */
+  .book-teaser__lied {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin-top: 0.7rem;
+    padding: 0.5rem 0;
+
+    & svg {
+      width: 1rem;
+      height: 1rem;
+      color: var(--accent);
+    }
+
+    @media print { display: none; }
   }
   /* ---------- Lied zum Buch, Ende ---------- */
 
