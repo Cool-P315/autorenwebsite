@@ -230,6 +230,15 @@ document.querySelectorAll('.book-entry__links a').forEach(link => {
   });
 });
 
+// Aktion 12/2026: eBook-Knopf in den Buchkarten der Startseite
+document.querySelectorAll('.book-teaser__actions a[href*="amazon.de/dp/"]').forEach(link => {
+  link.addEventListener('click', function () {
+    const book   = this.closest('article')?.querySelector('.book-teaser__title')?.textContent.trim() || 'unbekannt';
+    const format = this.textContent.trim();
+    gcEvent('amazon-kauf/' + book + '/' + format, 'Amazon: ' + format + ' — ' + book);
+  });
+});
+
 // Rezensions-Links
 document.querySelectorAll('.book-entry__review-link').forEach(link => {
   link.addEventListener('click', function () {

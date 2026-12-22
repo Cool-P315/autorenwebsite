@@ -701,6 +701,105 @@
     animation: scrollPulse 2.2s ease-in-out infinite;
   }
 
+  /* Aktion 12/2026: goldenes Blatt mit Hinweis im Hero. Grundzustand = Endzustand (Blatt liegt,
+     Text sichtbar), die Animationen führen nur dorthin. Drei Hüllen (Fall, Bogen, Drehung)
+     ergeben zusammen die weichen Bögen. */
+  .hero__geschenk {
+    display: block;
+    width: fit-content;
+    margin: 1.25rem auto 0;
+    color: var(--gold-light);
+    line-height: 1.5;
+
+    &:focus-visible {
+      outline-color: var(--gold);
+      outline-offset: 6px;
+    }
+
+    /* Tastatur: Hinweis nicht erst nach dem Fall zeigen */
+    &:focus-visible .hero__geschenk-text { animation: none; }
+  }
+
+  .hero__geschenk-blatt,
+  .hero__geschenk-bogen,
+  .hero__geschenk-drehung { display: block; }
+
+  .hero__geschenk-blatt {
+    position: relative;
+    z-index: -1; /* fällt hinter Name und Leitsatz vorbei (Stapel von .hero__content) */
+    width: 1.8rem;
+    height: 2.7rem;
+    margin: -0.45rem auto -0.35rem;
+    pointer-events: none;
+    animation: geschenk-fall 5.4s cubic-bezier(0.35, 0.1, 0.4, 1) 1s backwards;
+
+    & svg { display: block; width: 100%; height: 100%; }
+  }
+
+  .hero__geschenk-bogen { animation: geschenk-bogen 5.4s ease-in-out 1s backwards; }
+
+  .hero__geschenk-drehung {
+    transform: rotate(78deg);
+    animation: geschenk-drehung 5.4s ease-in-out 1s backwards;
+  }
+
+  .hero__geschenk-text {
+    display: block;
+    animation: fadeIn 1.4s var(--ease-out) 6.2s backwards;
+  }
+
+  .hero__geschenk-titel,
+  .hero__geschenk-zeile { display: block; }
+
+  .hero__geschenk-titel {
+    font-size: 1.25rem;
+    font-style: italic;
+  }
+
+  .hero__geschenk-zeile {
+    font-size: 1rem;
+    text-wrap: balance;
+    color: var(--on-dark-soft);
+    text-decoration: underline;
+    text-decoration-color: rgba(201, 169, 110, 0.45);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.3em;
+    transition: color 0.3s;
+  }
+
+  .hero__geschenk:hover .hero__geschenk-zeile { color: var(--on-dark); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero__geschenk-blatt,
+    .hero__geschenk-bogen,
+    .hero__geschenk-drehung,
+    .hero__geschenk-text { animation: none; }
+  }
+
+  /* Sprungziel: „Meine Bücher“ mit Luft unter der fixierten Navigation */
+  #meine-buecher { scroll-margin-top: 1.5rem; }
+
+  @keyframes geschenk-fall {
+    from { transform: translateY(-62vh); opacity: 0; }
+    12%  { opacity: 1; }
+    to   { transform: none; opacity: 1; }
+  }
+
+  @keyframes geschenk-bogen {
+    0%   { transform: translateX(3rem); }
+    38%  { transform: translateX(-6.5rem); }
+    74%  { transform: translateX(4rem); }
+    100% { transform: none; }
+  }
+
+  @keyframes geschenk-drehung {
+    0%   { transform: rotate(-20deg); }
+    38%  { transform: rotate(62deg); }
+    74%  { transform: rotate(-38deg); }
+    100% { transform: rotate(78deg); }
+  }
+  /* Ende Aktion 12/2026 */
+
   /* Fallende Herbstblätter (main.js erzeugt sie) */
   .hero__leaf {
     position: absolute;
@@ -996,6 +1095,20 @@
     align-items: center;
   }
 
+  /* Aktion 12/2026: Hinweis auf der Startseite und im Modal */
+  .book-teaser__promo,
+  .modal__promo {
+    font-family: var(--font-sans);
+    font-size: 0.62rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+    line-height: 1.6;
+  }
+
+  .book-teaser__promo { margin: 0 auto 0.85rem; }
+  /* Ende Aktion 12/2026 */
+
   /* ---------- Zitat (Startseite) ---------- */
   .quote-section {
     text-align: center;
@@ -1207,6 +1320,26 @@
     color: var(--accent);
     font-style: italic;
   }
+
+  /* Aktion 12/2026: Gratis-eBook (durchgestrichener Preis, Zeitraum) */
+  .price-item__amount--promo { font-style: normal; }
+
+  .price-item__was {
+    font-size: 0.95rem;
+    font-style: italic;
+    color: var(--brown-light);
+    margin-left: 0.4rem;
+  }
+
+  .price-item__note {
+    font-family: var(--font-sans);
+    font-size: 0.62rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--brown-light);
+    margin-top: 0.2rem;
+  }
+  /* Ende Aktion 12/2026 */
 
   .book-entry__links {
     display: flex;
