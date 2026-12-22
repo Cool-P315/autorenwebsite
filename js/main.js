@@ -14,6 +14,17 @@ function unlockBodyScroll() {
   if (bodyScrollLocks === 0) document.body.style.overflow = '';
 }
 
+// --- Ursprung für Öffnen-Animationen: Mitte des Auslösers, gemessen ab der Ecke des
+// geöffneten Elements (offsetLeft/-Top ignorieren dessen laufende Skalierung). Das CSS
+// liest --origin-x/--origin-y; der Punkt bleibt im sichtbaren Bereich.
+function setOrigin(el, trigger) {
+  const r = trigger.getBoundingClientRect();
+  const x = Math.min(Math.max(r.left + r.width / 2, 0), window.innerWidth);
+  const y = Math.min(Math.max(r.top + r.height / 2, 0), window.innerHeight);
+  el.style.setProperty('--origin-x', `${x - el.offsetLeft}px`);
+  el.style.setProperty('--origin-y', `${y - el.offsetTop}px`);
+}
+
 // --- Navigation: transparent → dark on scroll ---
 const nav = document.querySelector('.nav');
 
@@ -32,10 +43,22 @@ const navToggle = document.querySelector('.nav__toggle');
 const navLinks  = document.querySelector('.nav__links');
 
 if (navToggle && navLinks) {
+  // Zustand für Screenreader; das CSS macht aus aria-expanded="true" das Schließen-Kreuz
+  const setToggleState = isOpen => {
+    navToggle.setAttribute('aria-expanded', isOpen);
+    navToggle.setAttribute('aria-label', isOpen ? 'Menü schließen' : 'Menü öffnen');
+  };
+
   navToggle.addEventListener('click', () => {
     const isOpen = navLinks.classList.toggle('open');
-    if (isOpen) lockBodyScroll(); else unlockBodyScroll();
-    navToggle.setAttribute('aria-expanded', isOpen);
+    if (isOpen) {
+      setOrigin(navLinks, navToggle);
+      lockBodyScroll();
+    } else {
+      unlockBodyScroll();
+      navToggle.focus(); // Safari fokussiert Knöpfe beim Antippen nicht selbst
+    }
+    setToggleState(isOpen);
   });
 
   navLinks.querySelectorAll('.nav__link').forEach(link => {
@@ -44,7 +67,7 @@ if (navToggle && navLinks) {
         navLinks.classList.remove('open');
         unlockBodyScroll();
       }
-      navToggle.setAttribute('aria-expanded', 'false');
+      setToggleState(false);
     });
   });
 
@@ -52,7 +75,7 @@ if (navToggle && navLinks) {
     if (e.key === 'Escape' && navLinks.classList.contains('open')) {
       navLinks.classList.remove('open');
       unlockBodyScroll();
-      navToggle.setAttribute('aria-expanded', 'false');
+      setToggleState(false);
       navToggle.focus();
     }
   });
@@ -64,7 +87,7 @@ if (navToggle && navLinks) {
     if (!e.matches && navLinks.classList.contains('open')) {
       navLinks.classList.remove('open');
       unlockBodyScroll();
-      navToggle.setAttribute('aria-expanded', 'false');
+      setToggleState(false);
     }
   });
 
@@ -312,10 +335,12 @@ function stopModalHero(modal) {
   if (video) video.pause();
 }
 
-function openModal(id) {
+function openModal(id, trigger) {
   const modal = document.getElementById('modal-' + id);
   if (!modal || modal.open) return;
   modal.showModal();
+  const sheet = modal.querySelector('.modal');
+  if (sheet) setOrigin(sheet, trigger); // Fenster wächst aus dem angeklickten Cover
   startModalHero(modal);
   // Fokus auf die Seite selbst, nicht auf "Schliessen" — Screenreader lesen dadurch
   // zuerst Label und Buchtitel, Pfeiltasten scrollen sofort den Text.
@@ -338,7 +363,7 @@ allModals.forEach(modal => {
 document.querySelectorAll('[data-modal]').forEach(trigger => {
   const activate = () => {
     const id = trigger.dataset.modal;
-    openModal(id);
+    openModal(id, trigger);
     gcEvent('leseprobe/' + id, 'Leseprobe: ' + id);
   };
   trigger.addEventListener('click', activate);
@@ -373,13 +398,27 @@ if (themeToggle) {
   });
 }
 
+// Knopf staucht sich kurz und federt zurück (nur ohne reduzierte Bewegung aufgerufen)
+function squashToggle() {
+  themeToggle.animate(
+    [
+      { scale: '1 1' },
+      { scale: '1.16 0.78', offset: 0.35 },
+      { scale: '0.94 1.08', offset: 0.7 },
+      { scale: '1 1' }
+    ],
+    { duration: 280, easing: 'ease-out' }
+  );
+}
+
 // Neues Farbschema öffnet sich als Kreis vom Knopf aus (View Transition);
 // ohne Unterstützung oder bei reduzierter Bewegung: sofortiger Wechsel wie bisher
 function switchTheme(theme) {
   const root = document.documentElement;
-  if (!document.startViewTransition ||
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!document.startViewTransition || reduced) {
     applyTheme(theme);
+    if (!reduced) squashToggle();
     return;
   }
   const r = themeToggle.getBoundingClientRect();
@@ -390,6 +429,7 @@ function switchTheme(theme) {
   root.classList.add('theme-vt');
   const transition = document.startViewTransition(() => applyTheme(theme));
   transition.ready.then(() => {
+    squashToggle(); // erst hier: vorher steht das Bild für die Aufnahme still
     root.animate(
       { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
       { duration: 700, easing: 'cubic-bezier(0.25, 0.46, 0.45, 0.94)', pseudoElement: '::view-transition-new(root)' }

@@ -536,6 +536,24 @@
     }
 
     @media (max-width: 768px) { display: flex; }
+
+    /* Offenes Menü: Knopf liegt über der Menüfläche und wird zum Schließen-Kreuz */
+    &[aria-expanded="true"] {
+      position: relative;
+
+      /* Tippfläche 44 px, ohne das Layout zu verschieben */
+      &::after {
+        content: '';
+        position: absolute;
+        top: 50%; left: 50%;
+        width: 44px; height: 44px;
+        transform: translate(-50%, -50%);
+      }
+
+      & span:nth-child(1) { transform: translateY(6px) rotate(45deg) scaleY(1.5); }
+      & span:nth-child(2) { opacity: 0; }
+      & span:nth-child(3) { transform: translateY(-6px) rotate(-45deg) scaleY(1.5); }
+    }
   }
 
   /* ---------- Hero (Startseite) ---------- */
@@ -2014,8 +2032,10 @@
       0 10px 0 -4px var(--paper-under-2),
       0 11px 2px -4px var(--paper-shade-2),
       0 40px 90px var(--paper-drop);
-    transform: scale(0.95) translateY(20px);
-    transition: transform 0.4s var(--ease-smooth);
+    /* Wächst aus dem angeklickten Cover und geht dorthin zurück; main.js setzt den Punkt */
+    transform-origin: var(--origin-x, 50%) var(--origin-y, 50%);
+    transform: scale(0.6);
+    transition: transform 0.28s var(--ease-smooth);
 
     /* Lichtrand: läuft beim Öffnen einmal um die Seite und verlischt.
        Hell läuft er außen um das Blatt, dunkel innen (Tokens --rim-* oben). */
@@ -2082,7 +2102,7 @@
   @starting-style {
     .modal-dialog[open],
     .modal-dialog[open]::backdrop { opacity: 0; }
-    .modal-dialog[open] .modal { transform: scale(0.95) translateY(20px); }
+    .modal-dialog[open] .modal { transform: scale(0.6); }
   }
 
   #modal-herbstblatt .modal { --ribbon: #8A3A1C; }
@@ -2429,6 +2449,16 @@
   .fade-in-delay-1.visible    { transition-delay: 0.12s; }
   .fade-in-delay-2.visible    { transition-delay: 0.24s; }
   .fade-in-delay-3.visible    { transition-delay: 0.4s;  }
+
+  /* Handymenü öffnet sich als Kreis aus dem Menüknopf (Punkt setzt main.js) */
+  @media (max-width: 768px) {
+    .nav__links.open { animation: menu-open 0.28s var(--ease-smooth); }
+  }
+
+  @keyframes menu-open {
+    from { clip-path: circle(0 at var(--origin-x, 100%) var(--origin-y, 0)); }
+    to   { clip-path: circle(150% at var(--origin-x, 100%) var(--origin-y, 0)); }
+  }
 
   /* Seitenübergang: sanftes Überblenden */
   ::view-transition-old(root),
