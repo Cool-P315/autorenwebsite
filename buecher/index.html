@@ -86,7 +86,7 @@
   <link rel="preload" href="/assets/fonts/eb-garamond-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/eb-garamond-italic-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/lato-400-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/css/style.css?v=202612221454">
+  <link rel="stylesheet" href="/css/style.css?v=202612222016">
   <!-- Seitenübergang Startseite → Bücher: Cover gleitet an seinen Platz (Chrome, Safari 18.2+).
        Rendern wartet, bis #main geparst ist; der Ziel-Eintrag wird sofort sichtbar gesetzt.
        Bei normaler Navigation (nicht Zurück/Vor) springt die Seite vor dem ersten Frame ohne Animation
@@ -330,6 +330,242 @@
       </div>
     </article>
 
+    <!-- Lied zum Buch, Anfang: eingesetzt von scripts/autor-website/lied-wind.py, dort ändern -->
+    <section id="lied" class="lied" aria-labelledby="lied-titel" data-dauer="370">
+      <div class="lied__inhalt fade-in">
+        <div class="lied__cover" aria-hidden="true">
+          <div class="book-cover-media" data-lied-video="/assets/video/wind-cover-web.mp4">
+            <picture>
+              <source srcset="/assets/images/wind-cover-420.avif 420w, /assets/images/wind-cover.avif 800w" sizes="220px" type="image/avif">
+              <source srcset="/assets/images/wind-cover-420.webp 420w, /assets/images/wind-cover.webp 800w" sizes="220px" type="image/webp">
+              <img src="/assets/images/wind-cover-420.jpg" alt="" width="220" height="352" loading="lazy">
+            </picture>
+            <video class="book-cover-video" muted playsinline loop preload="none" tabindex="-1"></video>
+            <img class="book-cover-title" src="/assets/images/wind-titel.png" alt="" loading="lazy" decoding="async">
+          </div>
+        </div>
+        <div class="lied__kopf">
+          <h2 class="lied__titel" id="lied-titel">Das Lied zum Buch</h2>
+          <p class="lied__angabe">Orchester, Chor und Gesang &middot; mit KI erzeugt</p>
+        </div>
+        <!-- Ohne JavaScript bleibt der normale Player des Browsers, die Bühne darunter bleibt verborgen -->
+        <audio class="lied__audio" controls preload="none" src="/assets/audio/der-wind-erinnert-sich-lied.mp3" aria-label="Das Lied zum Buch: Der Wind erinnert sich"></audio>
+        <div class="lied__buehne" hidden>
+          <div class="lied__fenster" aria-hidden="true"><div class="lied__rolle"></div></div>
+          <p class="lied__kapitel" aria-hidden="true"><span></span><span></span></p>
+          <div class="lied__schluss">
+            <p class="lied__schlusszeile">Eine davon bist du.</p>
+            <button type="button" class="btn" data-modal="wind" aria-haspopup="dialog">Leseprobe öffnen</button>
+          </div>
+          <div class="lied__steuerung">
+            <button type="button" class="lied__knopf" aria-label="Lied abspielen">
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><path class="lied__zeichen-start" d="M8.5 5.5v13l10-6.5z"/><path class="lied__zeichen-pause" d="M9 6v12M15 6v12"/></svg>
+            </button>
+            <div class="lied__leiste">
+              <div class="lied__linie">
+                <input class="lied__regler" type="range" min="0" max="370" step="1" value="0" aria-label="Stelle im Lied">
+                <span class="lied__strich" aria-hidden="true"></span>
+              </div>
+              <p class="lied__zeit" aria-hidden="true"><span class="lied__zeit-jetzt">0:00</span><span class="lied__zeit-ganz">6:10</span></p>
+            </div>
+          </div>
+          <button type="button" class="lied__nochmal">Noch einmal hören</button>
+          <p class="lied__meldung" role="status"></p>
+        </div>
+        <details class="lied__text">
+          <summary>Ganzen Text lesen</summary>
+          <div class="lied__strophen">
+            <p class="lied__strophe">
+              <span class="lied__paar">
+                <span class="lied__quelle"><span class="lied__quelle-nr">Prolog</span> &middot; <span class="lied__quelle-titel">Der, der alles berührt</span></span>
+                <span class="lied__zeile" data-start="8.84" data-ende="10.52">Ich habe keinen Namen.</span>
+                <span class="lied__zeile" data-start="10.52" data-ende="16.00">Aber alles, was je gezittert hat, kennt mich.</span>
+              </span>
+            </p>
+            <p class="lied__strophe">
+              <span class="lied__paar">
+                <span class="lied__quelle"><span class="lied__quelle-nr">Kapitel 1</span> &middot; <span class="lied__quelle-titel">Das erste Zittern</span></span>
+                <span class="lied__zeile" data-start="20.20" data-ende="24.78">Am Fenster liegt Frost, und im Gang geht ein Mann,</span>
+                <span class="lied__zeile" data-start="24.78" data-ende="28.66">dann zittert die Luft, und ein Leben fängt an.</span>
+              </span>
+              <span class="lied__paar">
+                <span class="lied__quelle"><span class="lied__quelle-nr">Kapitel 2</span> &middot; <span class="lied__quelle-titel">Die Tür, die offen stand</span></span>
+                <span class="lied__zeile" data-start="28.66" data-ende="33.12">Ein Kind läuft ins Gras, auf der Hand eine Biene,</span>
+                <span class="lied__zeile" data-start="33.12" data-ende="37.40">es hält sie ganz still und verzieht keine Miene.</span>
+              </span>
+              <span class="lied__paar">
+                <span class="lied__quelle"><span class="lied__quelle-nr">Kapitel 3</span> &middot; <span class="lied__quelle-titel">Morgenlicht auf Wasser</span></span>
+                <span class="lied__zeile" data-start="37.40" data-ende="41.52">Ein Junge am See, noch von Nebel verhüllt,</span>
+                <span class="lied__zeile" data-start="41.52" data-ende="45.92">er hebt seine Hand, und ich weiß nicht, wem’s gilt.</span>
+              </span>
+              <span class="lied__paar">
+                <span class="lied__quelle"><span class="lied__quelle-nr">Kapitel 4</span> &middot; <span class="lied__quelle-titel">Der Geruch von Brot</span></span>
+                <span class="lied__zeile" data-start="45.92" data-ende="50.16">Zwei Hände im Teig, und ein Kind, das nur schaut,</span>
+                <span class="lied__zeile" data-start="50.16" data-ende="54.30">es knackt nur der Ofen, und keiner wird laut.</span>
+              </span>
+              <span class="lied__paar">
+                <span class="lied__quelle"><span class="lied__quelle-nr">Kapitel 5</span> &middot; <span class="lied__quelle-titel">Flug</span></span>
+                <span class="lied__zeile" data-start="54.30" data-ende="58.98">Ein Rucksack, ein Feldweg, die Mutter, die nickt,</span>
+                <span class="lied__zeile" data-start="58.98" data-ende="65.42">und Brot im Gepäck, das sie heimlich mitschickt.</span>
+              </span>
+            </p>
+            <p class="lied__strophe">
+                <span class="lied__zeile" data-start="65.42" data-ende="69.36">Ich bin der Wind. Ich erinnere mich</span>
+                <span class="lied__zeile" data-start="69.36" data-ende="73.72">an alles, was zittert, und auch an dich.</span>
+                <span class="lied__zeile" data-start="73.72" data-ende="78.02">Ich hab keinen Namen, ich hab kein Haus,</span>
+                <span class="lied__zeile" data-start="78.02" data-ende="82.38">ihr atmet mich ein, und ihr atmet mich aus.</span>
+                <span class="lied__zeile" data-start="82.38" data-ende="86.48">Nichts ist verloren, nichts ist fort,</span>
+                <span class="lied__zeile" data-start="86.48" data-ende="90.74">ich trag es nur weiter, von Ort zu Ort.</span>
+                <span class="lied__zeile lied__zeile--chor" data-start="90.74" data-ende="98.24">(Weiter! Weiter!)</span>
+            </p>
+            <p class="lied__strophe">
+              <span class="lied__paar">
+                <span class="lied__quelle"><span class="lied__quelle-nr">Kapitel 6</span> &middot; <span class="lied__quelle-titel">Zwei auf einer Brücke</span></span>
+                <span class="lied__zeile" data-start="98.24" data-ende="102.52">Zwei auf einer Brücke, es regnet ganz fein,</span>
+                <span class="lied__zeile" data-start="102.52" data-ende="106.70">und keiner sagt: Gehn wir. Und keiner will heim.</span>
+              </span>
+              <span class="lied__paar">
+                <span class="lied__quelle"><span class="lied__quelle-nr">Kapitel 7</span> &middot; <span class="lied__quelle-titel">Der Brief, den der Wind las</span></span>
+                <span class="lied__zeile" data-start="106.70" data-ende="110.74">Sie schreibt einen Brief, und sie lässt ihn dann los,</span>
+                <span class="lied__zeile" data-start="110.74" data-ende="115.16">ich les keine Briefe. Ich trage sie bloß.</span>
+              </span>
+              <span class="lied__paar">
+                <span class="lied__quelle"><span class="lied__quelle-nr">Kapitel 8</span> &middot; <span class="lied__quelle-titel">Hände, die halten</span></span>
+                <span class="lied__zeile" data-start="115.16" data-ende="119.22">Ein Krankenbett, Regen, der Atem geht schwer,</span>
+                <span class="lied__zeile" data-start="119.22" data-ende="123.56">da hält eine Hand, und die gibt ihn nicht her.</span>
+              </span>
+              <span class="lied__paar">
+                <span class="lied__quelle"><span class="lied__quelle-nr">Kapitel 9</span> &middot; <span class="lied__quelle-titel">Das Lied, das keiner beendet</span></span>
+                <span class="lied__zeile" data-start="123.56" data-ende="127.98">Ein Alter, der summt, und ein Kind pfeift es nach,</span>
+                <span class="lied__zeile" data-start="127.98" data-ende="132.42">und morgen, da summt es bei dir unterm Dach.</span>
+              </span>
+              <span class="lied__paar">
+                <span class="lied__quelle"><span class="lied__quelle-nr">Kapitel 10</span> &middot; <span class="lied__quelle-titel">Der Tisch</span></span>
+                <span class="lied__zeile" data-start="132.42" data-ende="136.50">Ein Tisch unterm Nussbaum, ein Abend im Licht,</span>
+                <span class="lied__zeile" data-start="136.50" data-ende="142.98">es schützt wer die Kerze. Ich lösche sie nicht.</span>
+              </span>
+            </p>
+            <p class="lied__strophe">
+                <span class="lied__zeile" data-start="142.98" data-ende="147.08">Ich bin der Wind. Ich erinnere mich</span>
+                <span class="lied__zeile" data-start="147.08" data-ende="151.44">an alles, was zittert, und auch an dich.</span>
+                <span class="lied__zeile" data-start="151.44" data-ende="155.82">Ich hab keinen Namen, ich hab kein Haus,</span>
+                <span class="lied__zeile" data-start="155.82" data-ende="160.74">ihr atmet mich ein, und ihr atmet mich aus.</span>
+                <span class="lied__zeile" data-start="160.74" data-ende="164.24">Nichts ist verloren, nichts ist fort,</span>
+                <span class="lied__zeile" data-start="164.24" data-ende="168.54">ich trag es nur weiter, von Ort zu Ort.</span>
+                <span class="lied__zeile lied__zeile--chor" data-start="168.54" data-ende="171.38">(Weiter! Weiter!)</span>
+            </p>
+            <p class="lied__strophe">
+              <span class="lied__paar">
+                <span class="lied__quelle"><span class="lied__quelle-nr">Kapitel 11</span> &middot; <span class="lied__quelle-titel">Der leere Stuhl</span></span>
+                <span class="lied__zeile" data-start="171.38" data-ende="175.70">Ein Teller zu viel, und der Stuhl, der bleibt leer,</span>
+                <span class="lied__zeile" data-start="175.70" data-ende="180.16">ein Dienstag fällt ihm ein, ein Dienstag, nicht mehr.</span>
+              </span>
+              <span class="lied__paar">
+                <span class="lied__quelle"><span class="lied__quelle-nr">Kapitel 12</span> &middot; <span class="lied__quelle-titel">Regen, der nicht aufhört</span></span>
+                <span class="lied__zeile" data-start="180.16" data-ende="184.38">Und einer im Regen, und niemand bleibt stehn,</span>
+                <span class="lied__zeile" data-start="184.38" data-ende="188.54">ich kann ihn nicht trocknen, doch ich werd nicht gehn.</span>
+              </span>
+              <span class="lied__paar">
+                <span class="lied__quelle"><span class="lied__quelle-nr">Kapitel 13</span> &middot; <span class="lied__quelle-titel">Das Haus, das man verlässt</span></span>
+                <span class="lied__zeile" data-start="188.54" data-ende="192.62">Drei Striche am Türstock, der Schlüssel liegt da,</span>
+                <span class="lied__zeile" data-start="192.62" data-ende="197.02">das Haus weiß noch immer, wie klein einer war.</span>
+              </span>
+              <span class="lied__paar">
+                <span class="lied__quelle"><span class="lied__quelle-nr">Kapitel 14</span> &middot; <span class="lied__quelle-titel">Die Narbe</span></span>
+                <span class="lied__zeile" data-start="197.02" data-ende="201.42">Die Narbe im Spiegel, die Hand auf der Haut,</span>
+                <span class="lied__zeile" data-start="201.42" data-ende="205.70">er sagt: Ich bin noch da. Er sagt es nicht laut.</span>
+              </span>
+              <span class="lied__paar">
+                <span class="lied__quelle"><span class="lied__quelle-nr">Kapitel 15</span> &middot; <span class="lied__quelle-titel">Nacht ohne Boden</span></span>
+                <span class="lied__zeile" data-start="205.70" data-ende="210.04">Und einer liegt wach, und die Decke ist grau,</span>
+                <span class="lied__zeile" data-start="210.04" data-ende="215.12">der Morgen kommt trotzdem. Das weiß ich genau.</span>
+              </span>
+            </p>
+            <p class="lied__strophe">
+                <span class="lied__zeile" data-start="215.12" data-ende="216.88">Weiter.</span>
+                <span class="lied__zeile" data-start="216.88" data-ende="220.04">Nur einen Atem noch.</span>
+                <span class="lied__zeile" data-start="220.04" data-ende="222.62">Weiter.</span>
+            </p>
+            <p class="lied__strophe">
+              <span class="lied__paar">
+                <span class="lied__quelle"><span class="lied__quelle-nr">Kapitel 16</span> &middot; <span class="lied__quelle-titel">Der Garten am Hang</span></span>
+                <span class="lied__zeile" data-start="222.62" data-ende="227.06">Ein Garten am Hang, und er kniet und hat Zeit,</span>
+                <span class="lied__zeile" data-start="227.06" data-ende="231.26">eine warme Tomate, und Salz liegt bereit.</span>
+              </span>
+              <span class="lied__paar">
+                <span class="lied__quelle"><span class="lied__quelle-nr">Kapitel 17</span> &middot; <span class="lied__quelle-titel">Schritte auf dem Kies</span></span>
+                <span class="lied__zeile" data-start="231.26" data-ende="235.58">Zwei gehn auf dem Kies, vierzig Jahre im Schritt,</span>
+                <span class="lied__zeile" data-start="235.58" data-ende="239.74">sie reden nicht viel, und ich gehe mit.</span>
+              </span>
+              <span class="lied__paar">
+                <span class="lied__quelle"><span class="lied__quelle-nr">Kapitel 18</span> &middot; <span class="lied__quelle-titel">Das Fenster nach Osten</span></span>
+                <span class="lied__zeile" data-start="239.74" data-ende="244.06">Ein Fenster nach Osten, der Kaffee, der Tag,</span>
+                <span class="lied__zeile" data-start="244.06" data-ende="248.62">er sitzt da und schaut nur, weil er es so mag.</span>
+              </span>
+              <span class="lied__paar">
+                <span class="lied__quelle"><span class="lied__quelle-nr">Kapitel 19</span> &middot; <span class="lied__quelle-titel">Was die Hände wissen</span></span>
+                <span class="lied__zeile" data-start="248.62" data-ende="252.94">Und einer baut Kästen, und keiner fragt nach,</span>
+                <span class="lied__zeile" data-start="252.94" data-ende="257.40">sie atmen im Dunkeln, das Holz ist noch wach.</span>
+              </span>
+              <span class="lied__paar">
+                <span class="lied__quelle"><span class="lied__quelle-nr">Kapitel 20</span> &middot; <span class="lied__quelle-titel">Der Berg schweigt</span></span>
+                <span class="lied__zeile" data-start="257.40" data-ende="261.76">Und einer am Gipfel, die Wolken darunter,</span>
+                <span class="lied__zeile" data-start="261.76" data-ende="266.04">der Berg hat geschwiegen. Er geht leicht hinunter.</span>
+              </span>
+            </p>
+            <p class="lied__strophe">
+              <span class="lied__paar">
+                <span class="lied__quelle"><span class="lied__quelle-nr">Kapitel 21</span> &middot; <span class="lied__quelle-titel">Schnee auf einem Namen</span></span>
+                <span class="lied__zeile" data-start="266.04" data-ende="270.06">Dann Schnee auf dem Stein, eine Hand wischt ihn frei,</span>
+                <span class="lied__zeile" data-start="270.06" data-ende="274.02">zwei Zahlen, ein Strich, und ein Leben dabei.</span>
+              </span>
+              <span class="lied__paar">
+                <span class="lied__quelle"><span class="lied__quelle-nr">Kapitel 22</span> &middot; <span class="lied__quelle-titel">Stimmen im Treppenhaus</span></span>
+                <span class="lied__zeile" data-start="274.02" data-ende="278.56">Im Treppenhaus Stimmen von allen, die waren,</span>
+                <span class="lied__zeile" data-start="278.56" data-ende="283.04">ich höre sie immer noch, nach all den Jahren.</span>
+              </span>
+              <span class="lied__paar">
+                <span class="lied__quelle"><span class="lied__quelle-nr">Kapitel 23</span> &middot; <span class="lied__quelle-titel">Die Knospe</span></span>
+                <span class="lied__zeile" data-start="283.04" data-ende="287.26">Und dann eine Knospe, ein Vater sagt: Schau.</span>
+                <span class="lied__zeile" data-start="287.26" data-ende="293.68">Ein Finger, ein Lachen, das Gras nass vom Tau.</span>
+              </span>
+            </p>
+            <p class="lied__strophe">
+              <span class="lied__paar">
+                <span class="lied__quelle"><span class="lied__quelle-nr">Kapitel 24</span> &middot; <span class="lied__quelle-titel">Der Atem</span></span>
+                <span class="lied__zeile" data-start="293.68" data-ende="295.48">Einmal in hundert Jahren</span>
+                <span class="lied__zeile" data-start="295.48" data-ende="299.10">atmet alles zugleich ein.</span>
+              </span>
+            </p>
+            <p class="lied__strophe">
+                <span class="lied__zeile" data-start="301.74" data-ende="305.84">Ich bin der Wind. Ich erinnere mich</span>
+                <span class="lied__zeile" data-start="305.84" data-ende="310.20">an alles, was zittert, und auch an dich.</span>
+                <span class="lied__zeile" data-start="310.20" data-ende="314.56">Ich hab keinen Namen, ich hab kein Haus,</span>
+                <span class="lied__zeile" data-start="314.56" data-ende="319.58">ihr atmet mich ein, und ihr atmet mich aus.</span>
+                <span class="lied__zeile" data-start="319.58" data-ende="323.06">Nichts ist verloren, nichts ist fort,</span>
+                <span class="lied__zeile" data-start="323.06" data-ende="327.40">ich trag es nur weiter, von Ort zu Ort.</span>
+                <span class="lied__zeile lied__zeile--chor">(Weiter! Weiter!)</span>
+                <span class="lied__zeile" data-start="327.40" data-ende="331.66">Nichts ist verloren, nichts ist fort,</span>
+                <span class="lied__zeile" data-start="331.66" data-ende="338.34">ich trag euch nur weiter, von Ort zu Ort.</span>
+                <span class="lied__zeile lied__zeile--chor" data-start="338.34" data-ende="341.64">(Weiter! Weiter!)</span>
+            </p>
+            <p class="lied__strophe">
+                <span class="lied__zeile" data-start="341.64" data-ende="346.72">Mach das Fenster auf.</span>
+                <span class="lied__zeile" data-start="346.72" data-ende="352.00">Vierundzwanzig Geschichten.</span>
+                <span class="lied__zeile" data-start="352.00" data-ende="355.14">Eine davon bist du.</span>
+            </p>
+            <p class="lied__strophe">
+              <span class="lied__paar">
+                <span class="lied__quelle"><span class="lied__quelle-nr">Epilog</span> &middot; <span class="lied__quelle-titel">Weiter</span></span>
+                <span class="lied__zeile lied__zeile--chor" data-start="363.36" data-ende="364.76">(Weiter.)</span>
+              </span>
+            </p>
+          </div>
+        </details>
+      </div>
+    </section>
+    <!-- Lied zum Buch, Ende -->
+
     <div class="container amazon-cta">
       <div class="ornament fade-in" aria-hidden="true">
         <span class="ornament__glyph">✦</span>
@@ -443,7 +679,7 @@
     </div>
   </dialog>
 
-  <script src="/js/main.js?v=202612221454" onerror="document.documentElement.classList.remove('js')"></script>
+  <script src="/js/main.js?v=202612222016" onerror="document.documentElement.classList.remove('js')"></script>
   <script data-goatcounter="https://coolp315.goatcounter.com/count"
           async src="https://gc.zgo.at/count.v5.js"
           integrity="sha384-atnOLvQb9t+jTSipvd75X2yginT4PjVbqDdlJAmxMm+wYElFmeR6EmLP5bYeoRVQ"

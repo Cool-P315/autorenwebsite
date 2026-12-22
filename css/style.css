@@ -178,6 +178,9 @@
     --share-line:   rgba(90, 69, 48, 0.35);
     --grain-blend:   multiply;
     --grain-opacity: 0.022;
+    /* Lied zum Buch: gesungene Zeile auf Creme, mit hellem Schein dahinter */
+    --lied-gold:   #7A5200;
+    --lied-schein: 0 0 0.5rem rgba(255, 236, 190, 0.85), 0 0 1.4rem rgba(246, 221, 168, 0.95);
     --theme-icon:   '🌙';
 
     /* Leseprobe als Papierseite */
@@ -243,6 +246,9 @@
     --share-line:   rgba(237, 224, 207, 0.3);
     --grain-blend:   screen;
     --grain-opacity: 0.012;
+    /* Lied zum Buch: gesungene Zeile auf dunklem Grund */
+    --lied-gold:   #E6C485;
+    --lied-schein: 0 0 1.3rem rgba(201, 169, 110, 0.5);
     --theme-icon:   '☀️';
 
     --paper:            #1e1308;
@@ -2516,6 +2522,425 @@
   @keyframes grow-x {
     to { transform: scaleX(1); }
   }
+
+  /* ---------- Lied zum Buch, Anfang (Bücher-Seite) ----------
+     Eingesetzt von scripts/autor-website/lied-wind.py, dort ändern. Setzt die Fläche des Wind-Buchs fort.
+     Zustände setzt main.js an .lied: is-laufend, is-laedt, is-schluss (Text ist verklungen),
+     is-still (Lied zu Ende, Bedienung weicht). Bühne: Text und Schluss liegen übereinander,
+     Bedienung und „Noch einmal hören“ auch. So ändert sich die Höhe nie. */
+  .lied {
+    background: var(--cream-alt);
+    padding: 0 2rem 5.5rem;
+    scroll-margin-top: var(--nav-height);
+
+    @media print { display: none; }
+  }
+
+  .lied__inhalt {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    column-gap: 4.5rem;
+    max-width: 54rem;
+    margin: 0 auto;
+    padding-top: 4.5rem;
+    border-top: 1px solid color-mix(in srgb, var(--accent) 38%, transparent);
+  }
+
+  .lied__cover {
+    grid-row: 1 / span 2;
+
+    & .book-cover-media {
+      border-radius: 2px;
+      box-shadow: 0 10px 34px rgba(26, 15, 10, 0.24);
+    }
+
+    & img { width: 100%; }
+    & .book-cover-title { height: 100%; }
+  }
+
+  .lied__titel {
+    font-size: clamp(1.6rem, 2.8vw, 2.1rem);
+    font-style: italic;
+    font-weight: 400;
+    line-height: 1.2;
+  }
+
+  .lied__angabe {
+    font-family: var(--font-sans);
+    font-size: 0.68rem;
+    letter-spacing: 0.14em;
+    line-height: 1.6;
+    color: var(--brown-mid);
+    margin-top: 0.45rem;
+  }
+
+  .lied__audio[controls] {
+    width: 100%;
+    margin-top: 1.5rem;
+  }
+
+  .lied__buehne:not([hidden]) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 13.5rem auto auto auto;
+    row-gap: 0.75rem;
+    margin-top: 1.4rem;
+  }
+
+  .lied__fenster,
+  .lied__schluss { grid-area: 1 / 1; }
+
+  .lied__steuerung,
+  .lied__nochmal { grid-area: 3 / 1; }
+
+  .lied__fenster,
+  .lied__kapitel,
+  .lied__schluss,
+  .lied__steuerung,
+  .lied__nochmal { transition: opacity 1.2s var(--ease-smooth), visibility 0s; } /* beim Zeigen sofort fokussierbar */
+
+  /* Mitlaufender Text: Das Fenster steht, nur die Rolle darin bewegt sich (main.js setzt --rolle) */
+  .lied__fenster {
+    position: relative;
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(transparent, #000 var(--rand-oben, 0rem), #000 calc(100% - 4.5rem), transparent);
+            mask-image: linear-gradient(transparent, #000 var(--rand-oben, 0rem), #000 calc(100% - 4.5rem), transparent);
+  }
+
+  .lied__fenster.ist-gerollt { --rand-oben: 4.5rem; }
+
+  .lied__rolle {
+    position: relative;
+    transform: translateY(var(--rolle, 0));
+    transition: transform 1s var(--ease-smooth);
+
+    &.springt { transition: none; }
+  }
+
+  .lied__fenster .lied__zeile {
+    padding: 0.28rem 0;
+    font-size: 1.35rem;
+    line-height: 1.4;
+    color: var(--brown-mid);
+    opacity: 0.62;
+    text-wrap: balance;
+    transition-property: color, opacity, text-shadow;
+    transition-duration: 0.6s;
+    transition-timing-function: var(--ease-smooth);
+
+    &.ist-dran {
+      color: var(--lied-gold);
+      opacity: 1;
+      text-shadow: var(--lied-schein);
+    }
+  }
+
+  /* Zwischenspiel und Stille: Die letzte Zeile verblasst langsamer als beim Zeilenwechsel */
+  .lied__fenster.ist-pause .lied__zeile { transition-duration: 1.4s; }
+
+  .lied__fenster .lied__zeile--strophe { margin-top: 1.1rem; }
+
+  .lied__zeile { display: block; }
+  .lied__zeile--chor { font-style: italic; }
+
+  /* Kapitel des Buchs zur gesungenen Zeile: fester Platz unter dem Textfenster, zwei Lagen zum Überblenden */
+  .lied__kapitel {
+    grid-area: 2 / 1;
+    display: grid;
+    height: 1.6rem;
+
+    & > span {
+      grid-area: 1 / 1;
+      opacity: 0;
+      transition: opacity 0.5s var(--ease-smooth);
+    }
+
+    & > .ist-da { opacity: 1; transition: opacity 0.7s var(--ease-smooth) 0.45s; }
+  }
+
+  .lied__kapitel,
+  .lied__quelle {
+    font-size: 1rem;
+    font-style: italic;
+    line-height: 1.6rem;
+    color: var(--brown-mid);
+  }
+
+  .lied__quelle-nr {
+    font-family: var(--font-sans);
+    font-size: 0.62rem;
+    font-style: normal;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  /* Bedienung */
+  .lied__steuerung {
+    display: flex;
+    align-items: center;
+    gap: 1.4rem;
+  }
+
+  .lied__knopf {
+    position: relative;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    width: 3.5rem;
+    height: 3.5rem;
+    color: var(--accent);
+    border: 1px solid currentColor;
+    border-radius: 50%;
+    transition: background 0.3s, color 0.3s;
+
+    & svg {
+      width: 1.6rem;
+      height: 1.6rem;
+      fill: currentColor;
+      stroke: currentColor;
+      stroke-width: 1.6;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    @media (hover: hover) {
+      &:hover { background: var(--accent); color: var(--cream-alt); }
+    }
+  }
+
+  .lied__zeichen-pause,
+  .lied.is-laufend .lied__zeichen-start { display: none; }
+  .lied.is-laufend .lied__zeichen-pause { display: inline; }
+
+  .lied.is-laedt .lied__knopf svg { animation: lied-atmen 1.6s ease-in-out infinite alternate; }
+
+  @keyframes lied-atmen {
+    to { opacity: 0.25; }
+  }
+
+  .lied__leiste {
+    flex: 1;
+    min-width: 0;
+    margin-top: 0.9rem; /* Linie auf Höhe der Knopfmitte, die Zeiten hängen darunter */
+  }
+
+  .lied__linie {
+    position: relative;
+    height: 2.75rem; /* Tippfläche, sichtbar ist nur die feine Linie */
+    margin-bottom: -0.9rem;
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 50% 0 auto;
+      border-top: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+    }
+  }
+
+  /* Der Regler selbst ist unsichtbar: Er trägt Tastatur, Zeiger und Vorlesen, gezeichnet wird .lied__strich */
+  .lied__regler {
+    -webkit-appearance: none;
+            appearance: none;
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+    touch-action: pan-y;
+  }
+  .lied__regler::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 1px; height: 2.75rem; }
+  .lied__regler::-moz-range-thumb { width: 1px; height: 2.75rem; border: 0; }
+
+  .lied__strich {
+    position: absolute;
+    left: 0;
+    top: 50%;
+    width: var(--anteil, 0%);
+    height: 2px;
+    margin-top: -0.5px;
+    background: var(--lied-gold);
+    pointer-events: none;
+
+    &::after {
+      content: '';
+      position: absolute;
+      right: -5px;
+      top: -4px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--lied-gold);
+      transition: scale 0.25s var(--ease-smooth);
+    }
+  }
+
+  .lied__linie:hover .lied__strich::after { scale: 1.35; }
+  .lied__regler:focus-visible + .lied__strich::after {
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
+  }
+
+  .lied__zeit {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--font-sans);
+    font-size: 0.72rem;
+    line-height: 1.4;
+    letter-spacing: 0.06em;
+    font-variant-numeric: tabular-nums;
+    color: var(--brown-mid);
+  }
+
+  .lied__meldung {
+    font-size: 1rem;
+    font-style: italic;
+    line-height: 1.5;
+    color: var(--brown-mid);
+
+    &:empty { display: none; }
+  }
+
+  /* Stiller Schluss */
+  .lied__schluss {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 1.6rem;
+  }
+
+  .lied__schlusszeile {
+    font-size: clamp(1.7rem, 3vw, 2.2rem);
+    font-style: italic;
+    line-height: 1.3;
+    color: var(--lied-gold);
+  }
+
+  .lied__nochmal {
+    justify-self: start;
+    align-self: center;
+    padding: 0.6rem 0;
+  }
+
+  .lied__nochmal,
+  .lied__text summary {
+    font-family: var(--font-serif);
+    font-size: 1.05rem;
+    font-style: italic;
+    line-height: 1.5;
+    color: var(--brown-mid);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, var(--accent) 45%, transparent);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.3em;
+
+    &:hover { color: var(--accent); }
+  }
+
+  .lied:not(.is-schluss) .lied__schluss,
+  .lied.is-schluss .lied__fenster,
+  .lied.is-schluss .lied__kapitel,
+  .lied:not(.is-still) .lied__nochmal,
+  .lied.is-still .lied__steuerung {
+    opacity: 0;
+    visibility: hidden;
+    transition-delay: 0s, 1.2s;
+  }
+
+  /* Nacheinander: erst geht der Text, dann kommt der Satz, zuletzt das Angebot, noch einmal zu hören */
+  .lied.is-schluss .lied__schluss { transition-delay: 1s, 0s; }
+  .lied.is-still .lied__nochmal   { transition-delay: 2.5s, 0s; }
+  .lied.is-still .lied__nochmal:focus-visible { transition: none; } /* Tastatur: nicht warten lassen */
+
+  /* Reduzierte Bewegung: alles wechselt sofort, ohne Überblendung und ohne Wartezeit */
+  @media (prefers-reduced-motion: reduce) {
+    .lied * { transition: none !important; }
+  }
+
+  /* Ganzer Text */
+  .lied__text {
+    grid-column: 1 / -1;
+    margin-top: 1.5rem;
+
+    & summary {
+      display: block;
+      width: fit-content;
+      margin-left: calc(220px + 4.5rem); /* bündig mit der Textspalte */
+      padding: 0.6rem 0;
+      cursor: pointer;
+      list-style: none;
+
+      &::-webkit-details-marker { display: none; }
+    }
+
+    & summary:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+  }
+
+  .lied__strophen {
+    columns: 22rem 2;
+    column-gap: 4rem;
+    max-width: 50rem;
+    margin: 2rem auto 0;
+    text-align: left;
+  }
+
+  .lied__strophe {
+    margin-bottom: 1.8rem;
+    font-size: 1.05rem;
+    line-height: 1.65;
+    text-wrap: balance;
+
+    &:not(:has(.lied__paar)) { break-inside: avoid; }
+
+    & .lied__zeile { padding-left: 1.2em; text-indent: -1.2em; } /* Umbruch eingerückt, wie im Gedichtsatz */
+  }
+
+  .lied__paar {
+    display: block;
+    break-inside: avoid;
+
+    & + .lied__paar { margin-top: 0.9rem; }
+  }
+
+  .lied__strophen .lied__quelle {
+    display: block;
+    font-size: 0.92rem;
+    line-height: 1.7;
+  }
+
+  /* Schmal: Cover über dem Text, alles mittig */
+  @container seite (width <= 680px) {
+    .lied { padding-bottom: 4rem; }
+
+    .lied__inhalt {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: none;
+      padding-top: 3.5rem;
+      text-align: center;
+    }
+
+    .lied__cover {
+      grid-row: auto;
+      width: 150px;
+      margin: 0 auto 1.4rem;
+    }
+
+    .lied__buehne:not([hidden]) { grid-template-rows: 14rem auto auto auto; }
+    .lied__fenster .lied__zeile { font-size: 1.25rem; }
+    .lied__schluss { align-items: center; }
+    .lied__nochmal { justify-self: center; }
+    .lied__steuerung { gap: 1.1rem; }
+    .lied__text summary { margin-inline: auto; }
+    .lied__strophen { max-width: 22rem; }
+  }
+  /* ---------- Lied zum Buch, Ende ---------- */
 
   /* ---------- Amazon-Autorenseite am Seitenende (Bücher, Über mich) ---------- */
   .amazon-cta {

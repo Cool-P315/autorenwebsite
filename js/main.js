@@ -738,6 +738,322 @@ document.querySelectorAll('.review-slider').forEach(slider => {
 })();
 
 // ============================================================
+// LIED ZUM BUCH, Anfang (Bücher-Seite; eingesetzt von scripts/autor-website/lied-wind.py, dort ändern)
+// Zeile, Linie und Schluss werden immer aus der Stelle im Lied berechnet, nie aus eigenen Zeitgebern:
+// Nach Sperrbildschirm oder Tabwechsel stimmt die Anzeige deshalb sofort wieder.
+// ============================================================
+(function initLied() {
+  const lied = document.querySelector('.lied');
+  if (!lied) return;
+
+  const q       = s => lied.querySelector(s);
+  const audio   = q('.lied__audio');
+  const buehne  = q('.lied__buehne');
+  const fenster = q('.lied__fenster');
+  const rolle   = q('.lied__rolle');
+  const knopf   = q('.lied__knopf');
+  const linie   = q('.lied__linie');
+  const regler  = q('.lied__regler');
+  const nochmal = q('.lied__nochmal');
+  const meldung = q('.lied__meldung');
+  const media   = q('[data-lied-video]');
+  const video   = media.querySelector('video');
+  const wenigerBewegung = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const SLUG = 'der-wind-erinnert-sich';
+
+  let dauer    = Number(lied.dataset.dauer);
+  let zug      = null;  // Stelle, während die Linie gezogen wird
+  let wunsch   = null;  // Stelle, die erst nach dem Laden angesprungen werden kann
+  let dran     = -2;    // zuletzt gezeigte Zeile (-1 = noch vor der ersten)
+  let leuchtet = null;
+  let kapitel  = null;  // Kapiteltitel, der gerade beim Text steht
+  let bild     = 0;     // laufender requestAnimationFrame
+  let ladeUhr  = 0;
+  let imBild   = true;
+  let gezaehltStart = false, gezaehltDurch = false;
+
+  // Gesungene Zeilen aus dem ganzen Text ins Fenster übernehmen. Zeilen ohne Zeit stehen nur im ganzen Text.
+  const zahl = wert => (wert && Number.isFinite(Number(wert)) ? Number(wert) : null);
+  const vorlage = Array.from(lied.querySelectorAll('.lied__strophen .lied__zeile')).filter(el => zahl(el.dataset.start) !== null);
+  const zeilen = vorlage.map((el, i) => {
+    const kopie = el.cloneNode(true);
+    if (i && el.closest('.lied__strophe') !== vorlage[i - 1].closest('.lied__strophe')) kopie.classList.add('lied__zeile--strophe');
+    rolle.append(kopie);
+    const paar = el.closest('.lied__paar');
+    return { el: kopie, start: zahl(el.dataset.start), ende: zahl(el.dataset.ende), quelle: paar && paar.querySelector('.lied__quelle') };
+  });
+  const letzte = zeilen[zeilen.length - 1];
+  if (letzte && letzte.ende !== null) letzte.ende += 1.2; // das letzte Wort und sein Kapiteltitel dürfen nachklingen
+  const schlussAb = letzte?.ende ?? Infinity;
+
+  audio.removeAttribute('controls');
+  buehne.hidden = false;
+
+  // Nach einem Sprung in der MP3 (variable Bitrate) kann die Uhr des Browsers leicht über das Ende laufen
+  const stelle = () => Math.min(zug ?? wunsch ?? audio.currentTime, dauer);
+  const laeuft = () => !audio.paused && !audio.ended && !audio.error;
+  const uhr = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+
+  // --- Anzeige ---
+  function rolleSetzen(sofort) {
+    const z = zeilen[Math.max(dran, 0)];
+    if (!z) return;
+    const ende = Math.max(0, rolle.offsetHeight - fenster.clientHeight);
+    const y = Math.min(ende, Math.max(0, z.el.offsetTop + z.el.offsetHeight / 2 - fenster.clientHeight / 2));
+    rolle.classList.toggle('springt', sofort);
+    rolle.style.setProperty('--rolle', `${-Math.round(y)}px`);
+    fenster.classList.toggle('ist-gerollt', y > 0);
+  }
+
+  function zeileZeigen(t) {
+    let i = -1;
+    zeilen.forEach((z, n) => { if (z.start <= t + 0.15) i = n; });
+    const singt = i >= 0 && (zeilen[i].ende === null || t < zeilen[i].ende); // im Zwischenspiel leuchtet nichts
+    const neu = singt ? zeilen[i].el : null;
+    if (neu !== leuchtet) {
+      if (leuchtet) leuchtet.classList.remove('ist-dran');
+      if (neu) neu.classList.add('ist-dran');
+      leuchtet = neu;
+      fenster.classList.toggle('ist-pause', !neu);
+    }
+    kapitelZeigen(singt ? zeilen[i].quelle : null);
+    if (i !== dran) {
+      const sprung = Math.abs(i - dran) > 2;
+      dran = i;
+      rolleSetzen(sprung);
+    }
+  }
+
+  // Kapiteltitel: zwei Plätze übereinander, der alte geht, dann kommt der neue. Im Refrain steht keiner.
+  function kapitelZeigen(quelle) {
+    if (quelle === kapitel) return;
+    kapitel = quelle;
+    const alt = q('.lied__kapitel > .ist-da');
+    const neu = q('.lied__kapitel > span:not(.ist-da)');
+    if (alt) alt.classList.remove('ist-da');
+    if (!quelle) return;
+    neu.replaceChildren(...quelle.cloneNode(true).childNodes);
+    neu.classList.add('ist-da');
+  }
+
+  function reglerSetzen(t) {
+    regler.value = Math.round(t);
+    regler.setAttribute('aria-valuetext', `${Math.floor(t / 60)} Minuten ${Math.floor(t % 60)} Sekunden`);
+  }
+
+  let anteilAlt = '', zeitAlt = '';
+  function zeichnen() {
+    const t = stelle();
+    const anteil = (t / dauer * 100).toFixed(1) + '%';
+    if (anteil !== anteilAlt) linie.style.setProperty('--anteil', anteilAlt = anteil);
+    const zeit = uhr(t);
+    if (zeit !== zeitAlt) {
+      q('.lied__zeit-jetzt').textContent = zeitAlt = zeit;
+      // Liegt der Fokus auf der Linie, würde ein Screenreader sonst jede Sekunde vorlesen
+      if (document.activeElement !== regler) reglerSetzen(t);
+    }
+    zeileZeigen(t);
+
+    const still = zug === null && (audio.ended || (audio.paused && t >= dauer - 0.05));
+    lied.classList.toggle('is-schluss', still || t >= schlussAb);
+    if (still !== lied.classList.contains('is-still')) {
+      const fokus = still && q('.lied__steuerung').contains(document.activeElement);
+      lied.classList.toggle('is-still', still);
+      if (fokus) nochmal.focus({ preventScroll: true }); // Fokus nicht mit der Bedienung verlieren
+    }
+    if (!gezaehltDurch && lied.classList.contains('is-schluss') && zug === null && gehoert() >= dauer * 0.9) {
+      gezaehltDurch = true;
+      gcEvent('audio/' + SLUG + '-durchgehoert', 'Lied durchgehört: Der Wind erinnert sich');
+    }
+  }
+
+  // Wirklich gehörte Sekunden: Wer nur zum Schluss springt, zählt nicht als durchgehört
+  function gehoert() {
+    let s = 0;
+    for (let i = 0; i < audio.played.length; i++) s += audio.played.end(i) - audio.played.start(i);
+    return s;
+  }
+
+  function takt() {
+    zeichnen();
+    bild = laeuft() ? requestAnimationFrame(takt) : 0;
+  }
+
+  function zustand() {
+    const an = laeuft();
+    lied.classList.toggle('is-laufend', an);
+    knopf.setAttribute('aria-label', an ? 'Lied anhalten' : 'Lied abspielen');
+    if (an && !bild) bild = requestAnimationFrame(takt);
+    coverBewegen();
+    zeichnen();
+  }
+
+  // Cover: Video nur, solange das Lied läuft und das Cover zu sehen ist; bei Pause bleibt das Bild stehen
+  function coverBewegen() {
+    if (!laeuft() || audio.readyState < 3 || !imBild || wenigerBewegung.matches) {
+      video.pause();
+      if (audio.ended || wenigerBewegung.matches) media.classList.remove('is-playing');
+      return;
+    }
+    if (!video.getAttribute('src')) video.src = media.dataset.liedVideo;
+    if (!video.paused) return;
+    const versuch = video.play();
+    if (versuch) versuch.then(() => media.classList.add('is-playing')).catch(() => { /* gesperrt: Cover bleibt stehen */ });
+  }
+
+  // --- Bedienung ---
+  const LADETEXT = 'Das Lied wird geladen …';
+  function laden(an) {
+    clearTimeout(ladeUhr);
+    lied.classList.toggle('is-laedt', an);
+    if (an) ladeUhr = setTimeout(() => { meldung.textContent = LADETEXT; }, 2000);
+    else if (meldung.textContent === LADETEXT) meldung.textContent = ''; // eine Fehlermeldung bleibt stehen
+  }
+
+  function fehler() {
+    if (audio.currentTime) wunsch = audio.currentTime; // nach einem Abbruch an derselben Stelle weiter
+    audio.pause();
+    laden(false);
+    zustand();
+    meldung.textContent = 'Das Lied lässt sich gerade nicht laden. Ein neuer Versuch ist jederzeit möglich.';
+  }
+
+  function abspielen() {
+    meldung.textContent = '';
+    if (audio.error) audio.load();
+    if (audio.ended) springen(0);
+    const versuch = audio.play();
+    // AbortError: selbst wieder angehalten, bevor der Ton da war
+    if (versuch) versuch.catch(e => { if (e.name !== 'AbortError') fehler(); });
+  }
+
+  function springen(t) {
+    const ziel = Math.min(Math.max(t, 0), dauer);
+    if (audio.readyState > 0) audio.currentTime = ziel;
+    else wunsch = ziel;
+    reglerSetzen(ziel);
+    zeichnen();
+  }
+
+  knopf.addEventListener('click', () => { if (laeuft()) audio.pause(); else abspielen(); });
+  nochmal.addEventListener('click', () => {
+    const tastatur = document.activeElement === nochmal;
+    springen(0);
+    abspielen();
+    if (tastatur) knopf.focus({ preventScroll: true });
+  });
+
+  // Linie mit Maus und Finger: beim Ziehen zeigen, beim Loslassen springen (eigene Rechnung, weil
+  // Safari am iPhone einen Tipp neben den Griff eines Reglers nicht annimmt)
+  const zeigerStelle = e => {
+    const r = regler.getBoundingClientRect();
+    return Math.min(Math.max((e.clientX - r.left) / r.width, 0), 1) * dauer;
+  };
+  regler.addEventListener('pointerdown', e => {
+    if (e.button) return;
+    e.preventDefault();
+    regler.focus({ preventScroll: true });
+    regler.setPointerCapture(e.pointerId);
+    zug = zeigerStelle(e);
+    zeichnen();
+  });
+  regler.addEventListener('pointermove', e => {
+    if (zug === null) return;
+    zug = zeigerStelle(e);
+    zeichnen();
+  });
+  regler.addEventListener('pointerup', () => {
+    if (zug === null) return;
+    const ziel = zug;
+    zug = null;
+    springen(ziel);
+  });
+  regler.addEventListener('pointercancel', () => { zug = null; zeichnen(); }); // Finger scrollt die Seite
+  // Tastatur: Pfeile 5 Sekunden, Pos1/Ende und Bild auf/ab macht der Browser (kommt als input)
+  regler.addEventListener('keydown', e => {
+    reglerSetzen(stelle());
+    const schritt = { ArrowLeft: -5, ArrowDown: -5, ArrowRight: 5, ArrowUp: 5 }[e.key];
+    if (!schritt || e.altKey || e.ctrlKey || e.metaKey) return;
+    e.preventDefault();
+    springen(stelle() + schritt);
+  });
+  regler.addEventListener('input', () => { if (zug === null) springen(Number(regler.value)); });
+
+  // --- Audio ---
+  audio.addEventListener('loadedmetadata', () => {
+    if (Number.isFinite(audio.duration)) {
+      dauer = audio.duration;
+      regler.max = Math.floor(dauer);
+      q('.lied__zeit-ganz').textContent = uhr(dauer);
+    }
+    if (wunsch !== null) { audio.currentTime = wunsch; wunsch = null; }
+  });
+  audio.addEventListener('play', () => {
+    if (audio.readyState < 3) laden(true);
+    zustand();
+  });
+  audio.addEventListener('waiting', () => laden(true));
+  audio.addEventListener('playing', () => {
+    laden(false);
+    zustand();
+    sperrbildschirm();
+    if (!gezaehltStart) {
+      gezaehltStart = true;
+      gcEvent('audio/' + SLUG, 'Lied gestartet: Der Wind erinnert sich');
+    }
+  });
+  audio.addEventListener('pause', () => { laden(false); zustand(); });
+  audio.addEventListener('ended', zustand);
+  audio.addEventListener('error', fehler);
+  ['timeupdate', 'seeked'].forEach(name => audio.addEventListener(name, zeichnen));
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) zustand(); });
+
+  // Leseprobe geöffnet (egal auf welchem Weg): Das Lied hält an
+  const dialoge = new MutationObserver(() => {
+    if (document.querySelector('.modal-dialog[open]')) audio.pause();
+  });
+  document.querySelectorAll('.modal-dialog').forEach(d => dialoge.observe(d, { attributes: true, attributeFilter: ['open'] }));
+
+  // Angaben und Tasten für Sperrbildschirm und Kopfhörer
+  function sperrbildschirm() {
+    if (!('mediaSession' in navigator) || navigator.mediaSession.metadata) return;
+    navigator.mediaSession.metadata = new MediaMetadata({
+      title: 'Der Wind erinnert sich',
+      artist: 'Martin Pintar',
+      album: 'Das Lied zum Buch',
+      artwork: [
+        { src: '/assets/images/wind-cover-420.jpg', sizes: '420x672', type: 'image/jpeg' },
+        { src: '/assets/images/wind-cover.jpg', sizes: '800x1280', type: 'image/jpeg' }
+      ]
+    });
+    const tasten = {
+      play: abspielen,
+      pause: () => audio.pause(),
+      seekto: d => springen(d.seekTime),
+      seekbackward: d => springen(stelle() - (d.seekOffset || 10)),
+      seekforward: d => springen(stelle() + (d.seekOffset || 10))
+    };
+    Object.keys(tasten).forEach(name => {
+      try { navigator.mediaSession.setActionHandler(name, tasten[name]); } catch (e) { /* Taste nicht unterstützt */ }
+    });
+  }
+
+  new IntersectionObserver(eintraege => {
+    imBild = eintraege[eintraege.length - 1].isIntersecting;
+    coverBewegen();
+  }).observe(media);
+  wenigerBewegung.addEventListener('change', coverBewegen);
+  if (window.ResizeObserver) {
+    const groesse = new ResizeObserver(() => rolleSetzen(true)); // Drehen, Fensterbreite, nachgeladene Schrift
+    groesse.observe(fenster);
+    groesse.observe(rolle);
+  }
+
+  zeichnen();
+})();
+// Lied zum Buch, Ende
+
+// ============================================================
 // 3D BOOK COVER TILT (nur Desktop / Pointer-Geräte)
 // Ziel: .book-3d; setzt nur die Neigung, Ruhelage und Hover-Winkel
 // kommen aus dem CSS. rotateY bleibt ≤ 0, damit nie die (fehlende)
