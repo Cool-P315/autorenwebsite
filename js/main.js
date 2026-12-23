@@ -374,6 +374,10 @@ document.querySelectorAll('[data-modal]').forEach(trigger => {
     const id = trigger.dataset.modal;
     openModal(id, trigger);
     gcEvent('leseprobe/' + id, 'Leseprobe: ' + id);
+    // Knopf im Schlussbild des Lieds zusätzlich einzeln zählen (sonst nicht vom Cover zu unterscheiden)
+    if (trigger.closest('.lied__schluss')) {
+      gcEvent('audio/der-wind-erinnert-sich-schluss-leseprobe', 'Lied-Schluss: Leseprobe geöffnet');
+    }
   };
   trigger.addEventListener('click', activate);
   // role="button"-Divs feuern bei Enter/Leertaste kein click-Event
